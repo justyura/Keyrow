@@ -1,0 +1,6 @@
+*.xcodeproj
+.DS_Store
+DerivedData/
+build/
+xcuserdata/
+Local.mk

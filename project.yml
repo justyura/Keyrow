@@ -1,0 +1,47 @@
+name: Keyrow
+options:
+  bundleIdPrefix: com.yura
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+settings:
+  base:
+    # Ad-hoc signing by default, so anyone can build. `make` signs with your Apple team instead when
+    # TEAM is set (in Local.mk or the environment): see the README.
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  Keyrow:
+    type: application
+    platform: macOS
+    sources:
+      - path: Keyrow
+    info:
+      path: Keyrow/Info.plist
+      properties:
+        CFBundleName: Keyrow
+        CFBundleDisplayName: Keyrow
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSUIElement: true
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        LSApplicationCategoryType: public.app-category.productivity
+        NSPrincipalClass: NSApplication
+        NSHumanReadableCopyright: "MIT License"
+    entitlements:
+      path: Keyrow/Keyrow.entitlements
+      properties:
+        com.apple.security.app-sandbox: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.yura.keyrow
+        PRODUCT_NAME: Keyrow
+        ENABLE_HARDENED_RUNTIME: NO
+        SWIFT_STRICT_CONCURRENCY: minimal
+        COMBINE_HIDPI_IMAGES: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
