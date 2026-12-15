@@ -18,6 +18,7 @@ enum SelfTest {
         section("ModeController.cycledIndex", scrollCycle)
         section("ModeController scroll area choice", scrollChoice)
         section("FrontApplication focus resolution", frontApplication)
+        section("Search ranking and numbered picks", searchRanking)
         section("ElementScanner window matching", windowMatching)
         section("ElementScanner scroll window order", scrollWindowOrder)
         section("ElementScanner occlusion", occlusion)
@@ -174,6 +175,20 @@ enum SelfTest {
         equal(ModeController.closestIndex(to: outer, in: [outer, inner]), 0, "concentric nested outer stays selected")
         equal(ModeController.closestIndex(to: side, in: [web, main, side.offsetBy(dx: 0, dy: -30)]), 2, "moved pane is still matched")
         equal(ModeController.closestIndex(to: side, in: []), nil, "no areas after rescan")
+    }
+
+    private static func searchRanking() {
+        equal(ModeController.searchRank(title: "Settings", query: "settings"), 0, "exact match ranks first")
+        equal(ModeController.searchRank(title: "Settings", query: "set"), 1, "prefix match")
+        equal(ModeController.searchRank(title: "Account Settings", query: "set"), 2, "start of a later word")
+        equal(ModeController.searchRank(title: "Reset", query: "set"), 3, "inside a word")
+        equal(ModeController.searchRank(title: "Inbox", query: "set"), nil, "no match")
+        equal(ModeController.searchRank(title: "Reset all settings", query: "set"), 2, "a later word start beats an earlier inner match")
+        equal(ModeController.numberedPick(digit: 2, query: "set", matchCount: 5), 1, "digit picks its numbered match")
+        equal(ModeController.numberedPick(digit: 6, query: "set", matchCount: 5), nil, "no match with that number")
+        equal(ModeController.numberedPick(digit: 2, query: "", matchCount: 5), nil, "before any letter a digit is searched for")
+        equal(ModeController.numberedPick(digit: 0, query: "abc", matchCount: 5), nil, "0 is never a pick")
+        equal(ModeController.numberedPick(digit: 3, query: "20", matchCount: 5), nil, "a digits-only query keeps taking digits")
     }
 
     private static func frontApplication() {

@@ -27,6 +27,10 @@ die() { printf '\033[1;31mrelease:\033[0m %s\n' "$*" >&2; exit 1; }
 [[ "$(security find-identity -v -p codesigning)" == *"\"$IDENTITY"* ]] || die "no \"$IDENTITY\" certificate in the keychain"
 xcrun notarytool history --keychain-profile "$PROFILE" >/dev/null 2>&1 || die "no notarytool keychain profile \"$PROFILE\""
 
+# Release notes: this version's section of CHANGELOG.md ("## x.y.z" up to the next "## ").
+NOTES="$(awk -v v="## $VERSION" '$0 == v {on=1; next} on && /^## / {exit} on' CHANGELOG.md | sed '/./,$!d')"
+[ -n "$NOTES" ] || die "add a \"## $VERSION\" section to CHANGELOG.md (rename \"## Unreleased\") and commit it"
+
 # The team ID in the certificate's name, e.g. "Developer ID Application: Name (ABCDE12345)".
 TEAM_ID="$(security find-identity -v -p codesigning | sed -n "s/.*\"$IDENTITY: .*(\([A-Z0-9]*\))\".*/\1/p" | head -1)"
 [ -n "$TEAM_ID" ] || die "could not read the team ID of the \"$IDENTITY\" certificate"
@@ -75,6 +79,8 @@ git push -f origin "refs/tags/v$VERSION"
 if gh release view "v$VERSION" >/dev/null 2>&1; then
   gh release upload "v$VERSION" "$DMG" --clobber
 else
-  gh release create "v$VERSION" "$DMG" --verify-tag --title "Keyrow $VERSION" --notes "Download Keyrow.dmg, open it and drag Keyrow into Applications."
+  gh release create "v$VERSION" "$DMG" --verify-tag --title "Keyrow $VERSION" --notes "$NOTES
+
+Download Keyrow.dmg, open it and drag Keyrow into Applications."
 fi
 say "Released v$VERSION"

@@ -11,7 +11,8 @@ click it, and scroll any pane with `hjkl`. Works everywhere, no mouse needed.
 
 - **Click** (⌃⌥⇧⌘J): every clickable element gets a label; type it to click. Hold ⇧ to right
   click, ⌘ to double click.
-- **Search** (⌥K): type part of a button's name, press ↩ to click it.
+- **Search** (⌥K): type part of a button's name, then press 1–9 to click a numbered match (or ↩
+  for the first).
 - **Scroll** (⌥J): `hjkl` to scroll, `d`/`u` for half a page, `gg`/`G` for top and bottom.
 
 Shortcuts can be changed in Settings. Keyrow runs entirely on your Mac and never connects to the

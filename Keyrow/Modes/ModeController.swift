@@ -434,7 +434,7 @@ final class ModeController {
         case kVK_Return, kVK_ANSI_KeypadEnter:
             if searchMatches.indices.contains(searchSelection) {
                 let t = searchMatches[searchSelection]
-                perform(target: t, flags: key.flags.subtracting(.shift), labelText: searchLabel(t))
+                perform(target: t, flags: key.flags.subtracting(.shift), labelText: searchLabel(t, index: searchSelection))
             } else {
                 SoundPlayer.warning()
             }
@@ -448,13 +448,47 @@ final class ModeController {
                 return
             }
             guard !key.flags.contains(.command), let ch = key.characters.first, !ch.isNewline, ch.isLetter || ch.isNumber || ch.isPunctuation || ch.isSymbol || ch == " " else { return }
+            // Once letters are typed, a digit picks that numbered match instead of searching for it.
+            if let n = ch.wholeNumberValue, let pick = Self.numberedPick(digit: n, query: query, matchCount: searchMatches.count) {
+                let t = searchMatches[pick]
+                perform(target: t, flags: key.flags.subtracting(.shift), labelText: searchLabel(t, index: pick))
+                return
+            }
             query.append(ch)
             searchSelection = 0
             updateSearch()
         }
     }
 
-    private func searchLabel(_ t: Target) -> String { t.title.isEmpty ? t.role : String(t.title.prefix(40)) }
+    /// The first matches carry a number (1–9) once a query is typed: that digit clicks them.
+    static let numberedMatches = 9
+
+    private func searchLabel(_ t: Target, index: Int) -> String {
+        let name = t.title.isEmpty ? t.role : String(t.title.prefix(40))
+        let numbered = !query.trimmingCharacters(in: .whitespaces).isEmpty && index < Self.numberedMatches
+        return numbered ? "\(index + 1) \(name)" : name
+    }
+
+    /// The match a typed digit picks, or nil when the digit belongs in the query: before any letter
+    /// is typed (searching for "2026"), or when there is no match with that number.
+    static func numberedPick(digit: Int, query: String, matchCount: Int) -> Int? {
+        guard (1...numberedMatches).contains(digit), query.contains(where: \.isLetter) else { return nil }
+        return digit <= matchCount ? digit - 1 : nil
+    }
+
+    /// How well `title` matches `query` (lower is better): exact, prefix, start of a word, anywhere.
+    /// nil when it does not contain the query.
+    static func searchRank(title: String, query: String) -> Int? {
+        let t = title.lowercased(), q = query.lowercased()
+        guard !q.isEmpty, let r = t.range(of: q) else { return nil }
+        if t == q { return 0 }
+        if r.lowerBound == t.startIndex { return 1 }
+        let wordStart = t.ranges(of: q).contains { r in
+            let before = t[t.index(before: r.lowerBound)]
+            return !(before.isLetter || before.isNumber)
+        }
+        return wordStart ? 2 : 3
+    }
 
     private func updateSearch() {
         guard !targets.isEmpty else {
@@ -467,13 +501,17 @@ final class ModeController {
         if q.isEmpty {
             searchMatches = settings.hideLabelsBeforeSearch ? [] : targets
         } else {
-            searchMatches = targets.filter { $0.title.localizedCaseInsensitiveContains(q) }
+            // Best match first; equal ranks keep the on-screen order (top-left first).
+            searchMatches = targets.enumerated()
+                .compactMap { i, t in Self.searchRank(title: t.title, query: q).map { (rank: $0, i: i, t: t) } }
+                .sorted { ($0.rank, $0.i) < ($1.rank, $1.i) }
+                .map(\.t)
         }
         var s = baseState()
         s.searchQuery = query
         s.labels = searchMatches.enumerated().map { i, t in
             let selected = i == searchSelection && !q.isEmpty
-            return LabelItem(frame: t.frame, label: searchLabel(t), typedCount: 0, highlighted: selected, outline: selected)
+            return LabelItem(frame: t.frame, label: searchLabel(t, index: i), typedCount: 0, highlighted: selected, outline: selected)
         }
         if !q.isEmpty && searchMatches.isEmpty { s.statusText = "No matches" }
         overlay.show(s)
