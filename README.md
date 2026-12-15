@@ -1,8 +1,15 @@
 # Keyrow
 
-A free, open-source keyboard-driven clicking, search and scrolling tool for macOS, inspired by
-[Homerow](https://homerow.app). Press a shortcut, type the label that appears next to a button,
-link or field, and Keyrow clicks it. No mouse required.
+English | [简体中文](README.zh-CN.md)
+
+Drive your Mac with Vim-style keys. Press a shortcut, type the label that appears next to a button,
+link or field, and Keyrow clicks it; scroll any pane with `hjkl`, `d`/`u` and `gg`/`G`. Free and
+open source, no mouse required.
+
+![Keyrow demo: clicking a button by its label, scrolling with d / u / gg, and search](docs/demo.gif)
+
+<sub>Clicking mode (type `DW` to press Reply), scrolling mode (`d`, `u`, `gg`) and search mode (type
+`sett`, ↩). Recorded on [docs/demo-page.html](docs/demo-page.html).</sub>
 
 Keyrow deliberately does one job. It does not manage windows, run a hotkey daemon, remap keys or
 provide an application launcher. Use [yabai](https://github.com/koekeishiya/yabai) for window
@@ -17,6 +24,8 @@ management and [skhd](https://github.com/koekeishiya/skhd) for global hotkeys, a
 - **Scrolling mode** – scroll areas get numbers; `hjkl` scrolls smoothly while held (⇧ = dash,
   with inertia on release), `d`/`u` scrolls half a page, `gg`/`G` jumps to top/bottom, and Space
   pages down. Digits, Tab and arrows switch areas.
+  Apps that expose no scroll areas to accessibility (WeChat 4, for one) scroll as a whole window,
+  and an app that hid its last window yields to the window you can see.
 - Automatic click, chain clicks, three label themes, adjustable labels and label character set.
 - Fast vs. exhaustive browser labels, per-app overrides and ignored apps.
 - Launch at login, optional menu bar icon, sound effects, English and Chinese UI.
