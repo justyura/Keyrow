@@ -55,24 +55,6 @@ run: install
 clean:
 	rm -rf $(BUILD) $(PROJECT)
 
-# Zip the Release build for a GitHub release: make release VERSION=0.2.0
-# The app is built with that version, and v$(VERSION) is tagged at HEAD and pushed before publishing, so a
-# re-release moves GitHub's tag too and the release's source always matches its zip.
+# Developer ID signed, notarized Keyrow.dmg published as a GitHub release: make release VERSION=0.5.0
 release:
-	@echo "$(VERSION)" | grep -Eq '^[0-9]+(\.[0-9]+){0,2}$$' || { echo "usage: make release VERSION=x.y.z"; exit 1; }
-	@test -z "$$(git status --porcelain)" || { echo "release: commit or stash your changes first, so the tagged source matches the build"; git status --short; exit 1; }
-	@# Ad-hoc, whatever Local.mk says: a certificate's name and email must not ship in public zips.
-	@$(MAKE) --no-print-directory build VERSION=$(VERSION) TEAM=
-	@test "$$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' $(PRODUCT)/Contents/Info.plist)" = "$(VERSION)" \
-		|| { echo "release: $(PRODUCT) is not stamped $(VERSION)"; exit 1; }
-	@rm -f $(BUILD)/Keyrow.zip
-	@ditto -c -k --keepParent $(PRODUCT) $(BUILD)/Keyrow.zip
-	@# gh refuses a tag that exists only locally, and only a pushed tag moves the release's source on a re-release.
-	@git tag -f v$(VERSION)
-	@git push -f origin refs/tags/v$(VERSION)
-	@if gh release view v$(VERSION) >/dev/null 2>&1; then \
-		gh release upload v$(VERSION) $(BUILD)/Keyrow.zip --clobber; \
-	else \
-		gh release create v$(VERSION) $(BUILD)/Keyrow.zip --verify-tag --title "Keyrow $(VERSION)" --notes "Keyrow $(VERSION)"; \
-	fi
-	@echo "released v$(VERSION)"
+	@scripts/release.sh "$(VERSION)"
