@@ -27,9 +27,13 @@ die() { printf '\033[1;31mrelease:\033[0m %s\n' "$*" >&2; exit 1; }
 security find-identity -v -p codesigning | grep -q "\"$IDENTITY" || die "no \"$IDENTITY\" certificate in the keychain"
 xcrun notarytool history --keychain-profile "$PROFILE" >/dev/null 2>&1 || die "no notarytool keychain profile \"$PROFILE\""
 
+# The team ID in the certificate's name, e.g. "Developer ID Application: Name (ABCDE12345)".
+TEAM_ID="$(security find-identity -v -p codesigning | sed -n "s/.*\"$IDENTITY: .*(\([A-Z0-9]*\))\".*/\1/p" | head -1)"
+[ -n "$TEAM_ID" ] || die "could not read the team ID of the \"$IDENTITY\" certificate"
+
 say "Building $VERSION"
 make --no-print-directory build VERSION="$VERSION" TEAM= \
-  SIGN_FLAGS="CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY='$IDENTITY' OTHER_CODE_SIGN_FLAGS=--timestamp"
+  SIGN_FLAGS="DEVELOPMENT_TEAM=$TEAM_ID CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY='$IDENTITY' OTHER_CODE_SIGN_FLAGS=--timestamp"
 [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")" = "$VERSION" ] \
   || die "$APP is not stamped $VERSION"
 codesign --verify --strict --deep "$APP"
