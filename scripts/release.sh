@@ -24,7 +24,7 @@ say() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 die() { printf '\033[1;31mrelease:\033[0m %s\n' "$*" >&2; exit 1; }
 
 [ -z "$(git status --porcelain)" ] || { git status --short; die "commit or stash your changes first, so the tagged source matches the build"; }
-security find-identity -v -p codesigning | grep -q "\"$IDENTITY" || die "no \"$IDENTITY\" certificate in the keychain"
+[[ "$(security find-identity -v -p codesigning)" == *"\"$IDENTITY"* ]] || die "no \"$IDENTITY\" certificate in the keychain"
 xcrun notarytool history --keychain-profile "$PROFILE" >/dev/null 2>&1 || die "no notarytool keychain profile \"$PROFILE\""
 
 # The team ID in the certificate's name, e.g. "Developer ID Application: Name (ABCDE12345)".
@@ -37,7 +37,9 @@ make --no-print-directory build VERSION="$VERSION" TEAM= \
 [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")" = "$VERSION" ] \
   || die "$APP is not stamped $VERSION"
 codesign --verify --strict --deep "$APP"
-codesign -d --verbose=2 "$APP" 2>&1 | grep -q "flags=.*runtime" || die "hardened runtime is off"
+# Captured first: with pipefail, grep -q closing the pipe early would fail codesign.
+sig="$(codesign -d --verbose=2 "$APP" 2>&1)"
+[[ "$sig" == *"(runtime)"* ]] || die "hardened runtime is off"
 
 rm -rf "$OUT"; mkdir -p "$OUT"
 
