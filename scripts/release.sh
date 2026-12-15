@@ -33,13 +33,16 @@ TEAM_ID="$(security find-identity -v -p codesigning | sed -n "s/.*\"$IDENTITY: .
 
 say "Building $VERSION"
 make --no-print-directory build VERSION="$VERSION" TEAM= \
-  SIGN_FLAGS="DEVELOPMENT_TEAM=$TEAM_ID CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY='$IDENTITY' OTHER_CODE_SIGN_FLAGS=--timestamp"
+  SIGN_FLAGS="DEVELOPMENT_TEAM=$TEAM_ID CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY='$IDENTITY' CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO OTHER_CODE_SIGN_FLAGS=--timestamp"
 [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")" = "$VERSION" ] \
   || die "$APP is not stamped $VERSION"
 codesign --verify --strict --deep "$APP"
 # Captured first: with pipefail, grep -q closing the pipe early would fail codesign.
 sig="$(codesign -d --verbose=2 "$APP" 2>&1)"
 [[ "$sig" == *"(runtime)"* ]] || die "hardened runtime is off"
+# Notarization rejects the debugging entitlement Xcode injects by default.
+ents="$(codesign -d --entitlements - "$APP" 2>&1)"
+[[ "$ents" != *get-task-allow* ]] || die "the app still has the get-task-allow entitlement"
 
 rm -rf "$OUT"; mkdir -p "$OUT"
 

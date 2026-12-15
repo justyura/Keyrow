@@ -203,6 +203,8 @@ final class OverlayWindow: NSPanel {
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
         isReleasedWhenClosed = false
         hidesOnDeactivate = false
+        // Labels appear and disappear at once, whatever the system's Reduce Motion setting.
+        animationBehavior = .none
         contentView = overlayView
     }
 
