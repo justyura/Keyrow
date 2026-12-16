@@ -2,7 +2,7 @@
 
 ## 0.5.0
 
-- Released as a dmg signed and notarized by Apple: open it, drag Keyrow into Applications, done.
+- Released as a dmg signed with a Developer ID: open it and drag Keyrow into Applications.
 - Labels appear and disappear instantly, whatever the system's Reduce Motion setting.
 - Search: matches are ranked (exact, then prefix, then word start) and the first nine are
   numbered; once you have typed a letter, press 1–9 to click that match directly.

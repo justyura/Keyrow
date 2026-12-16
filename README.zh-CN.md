@@ -21,6 +21,7 @@
 
 1. 从 [最新版本](https://github.com/justyura/Keyrow/releases/latest) 下载 `Keyrow.dmg`。
 2. 打开后把 Keyrow 拖进「应用程序」。
+   如果提示「无法验证」，到「系统设置 → 隐私与安全性」里点「仍要打开」（只需一次）。
 3. 第一次启动时，在「系统设置 → 隐私与安全性 → 辅助功能」里允许 Keyrow。
 
 从源码编译：`make install`（需要 Xcode 和 `brew install xcodegen`）。

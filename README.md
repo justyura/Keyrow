@@ -24,6 +24,8 @@ Requires macOS 14 or later on Apple silicon.
 
 1. Download `Keyrow.dmg` from the [latest release](https://github.com/justyura/Keyrow/releases/latest).
 2. Open it and drag Keyrow into Applications.
+   If macOS says it cannot verify Keyrow, open System Settings → Privacy & Security and click
+   **Open Anyway** (once).
 3. On first launch, allow Keyrow under System Settings → Privacy & Security → Accessibility.
 
 To build from source: `make install` (needs Xcode and `brew install xcodegen`).
